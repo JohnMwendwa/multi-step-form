@@ -35,12 +35,7 @@ function ConfirmDetailsPage({
   email,
   password,
 }: ConfirmDetailsPageProps) {
-  const pass = password.split("").map((letter, idx) => {
-    if (idx === password.length - 1 && idx !== 0) return letter;
-    return (letter = "*");
-  });
-
-  const hiddenPassword = pass.join("");
+  const hiddenPassword = "*".repeat(password.length);
 
   return (
     <>
