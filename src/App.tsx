@@ -55,12 +55,23 @@ const ButtonGroup = styled.div`
   margin-top: 1rem;
 `;
 const Btn = styled.button``;
+const ErrorMessage = styled.p`
+  margin-top: 0.75rem;
+  color: #b91c1c;
+  font-size: 0.875rem;
+`;
 
 function App() {
   const [data, setData] = useState(INITIAL_DATA);
+  const [passwordError, setPasswordError] = useState("");
 
-  const updateFields = (fields: Partial<UserData>) =>
+  const updateFields = (fields: Partial<UserData>) => {
     setData((prev) => ({ ...prev, ...fields }));
+
+    if ("password" in fields || "confirmPassword" in fields) {
+      setPasswordError("");
+    }
+  };
 
   const {
     currentPage,
@@ -72,16 +83,35 @@ function App() {
     isLastPage,
   } = useFormInput([
     <AccountDetailsForm {...data} updateFields={updateFields} />,
-    <PasswordDetails {...data} updateFields={updateFields} />,
+    <PasswordDetails
+      {...data}
+      updateFields={updateFields}
+      passwordError={passwordError}
+    />,
     <ConfirmDetailsPage {...data} />,
   ]);
 
   const handleNext = (e: FormEvent) => {
     e.preventDefault();
+
+    const isPasswordStep = currentStepIndex === 1;
+    const passwordsMatch = data.password === data.confirmPassword;
+
+    if (isPasswordStep && !passwordsMatch) {
+      setPasswordError("Passwords do not match. Please enter the same password in both fields.");
+      return;
+    }
+
     if (!isLastPage) return next();
 
-    alert("Account created successfuly!");
-    // setData(INITIAL_DATA);
+    if (!passwordsMatch) {
+      setPasswordError("Passwords do not match. Please enter the same password in both fields.");
+      back();
+      return;
+    }
+
+    setPasswordError("");
+    alert("Form completed successfully!");
   };
 
   return (
@@ -92,6 +122,11 @@ function App() {
           {currentStepIndex + 1} / {steps.length}
         </Counter>
         {currentPage}
+        {passwordError && (
+          <ErrorMessage id="password-error" role="alert" aria-live="polite">
+            {passwordError}
+          </ErrorMessage>
+        )}
 
         <ButtonGroup>
           {!isFirstPage && (
