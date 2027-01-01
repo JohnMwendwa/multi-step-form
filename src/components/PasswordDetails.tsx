@@ -7,13 +7,17 @@ interface Password {
 
 interface PasswordDetailsprops extends Password {
   updateFields: (fields: Partial<Password>) => void;
+  passwordError?: string;
 }
 
 function PasswordDetails({
   password,
   confirmPassword,
   updateFields,
+  passwordError,
 }: PasswordDetailsprops) {
+  const errorDescription = passwordError ? "password-error" : undefined;
+
   return (
     <FormWrapper title="User Password">
       <label htmlFor="password">Password :</label>
@@ -24,6 +28,8 @@ function PasswordDetails({
         value={password}
         onChange={(e) => updateFields({ password: e.target.value })}
         required
+        aria-invalid={Boolean(passwordError)}
+        aria-describedby={errorDescription}
       />
 
       <label htmlFor="confirm-password">Confirm Password :</label>
@@ -33,6 +39,8 @@ function PasswordDetails({
         value={confirmPassword}
         onChange={(e) => updateFields({ confirmPassword: e.target.value })}
         required
+        aria-invalid={Boolean(passwordError)}
+        aria-describedby={errorDescription}
       />
     </FormWrapper>
   );
